@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/a11cad",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["liuyuan77"]
+repository = "https://github.com/liuyuan77/a11cad"
+
+[workspace.dependencies]
+# 公共依赖在根统一声明，各 crate 用 `xxx.workspace = true` 引用。
+# 共享 ID 类型库（独立 MIT crate，A11 与 a11cad 共用同一 wire 格式）
+a11-id = { path = "../a11-id" }

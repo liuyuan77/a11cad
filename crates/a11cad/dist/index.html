@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>a11cad</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand: #2b5d8a;
+      --brand-2: #1f4a70;
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --line: #d9dee5;
+      --text: #1f2329;
+      --muted: #6b7280;
+      --hover: #eaf2fb;
+      --shadow: 0 8px 28px rgba(20, 40, 70, .18);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    svg { display: block; }
+    .ico { width: 22px; height: 22px; }
+
+    /* ---------- 标题栏 ---------- */
+    .titlebar {
+      height: 52px; flex: 0 0 52px;
+      background: var(--brand); color: #fff;
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 14px; user-select: none;
+    }
+    .start-btn {
+      width: 38px; height: 38px; border: 0; border-radius: 6px;
+      background: transparent; color: #fff; cursor: pointer;
+      display: grid; place-items: center; transition: background .15s;
+    }
+    .start-btn:hover, .start-btn[aria-expanded="true"] { background: rgba(255,255,255,.16); }
+    .start-btn .ico { width: 20px; height: 20px; }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 600; }
+    .brand .ver { font-size: 12px; opacity: .8; }
+
+    /* ---------- 工具栏 ---------- */
+    .toolbar { display: flex; align-items: center; gap: 4px; margin-left: 16px; }
+    .tool-btn {
+      display: flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 10px; border: 0; border-radius: 5px;
+      background: transparent; color: #fff; font-size: 13px; cursor: pointer;
+    }
+    .tool-btn:hover { background: rgba(255,255,255,.16); }
+    .tool-btn .ico { width: 18px; height: 18px; }
+    .tool-btn .key { font-size: 10px; opacity: .6; margin-left: 2px; }
+    .sep { width: 1px; height: 20px; background: rgba(255,255,255,.25); margin: 0 6px; }
+
+    /* ---------- 文档标签栏 ---------- */
+    .doctabs {
+      height: 38px; flex: 0 0 38px;
+      background: #e8ebef; display: flex; align-items: stretch;
+      border-bottom: 1px solid var(--line); overflow-x: auto;
+    }
+    .doctab {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 14px; font-size: 13px; color: var(--muted);
+      border-right: 1px solid var(--line); cursor: pointer;
+      white-space: nowrap; min-width: 120px;
+    }
+    .doctab.active { background: #fff; color: var(--text); border-top: 2px solid var(--brand); }
+    .doctab .dot { width: 7px; height: 7px; border-radius: 50%; background: #e0a33a; flex: 0 0 7px; }
+    .doctab .dot.clean { background: transparent; }
+    .doctab .close {
+      border: 0; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 15px; line-height: 1; padding: 2px; border-radius: 3px;
+    }
+    .doctab .close:hover { background: #e5e7eb; color: var(--text); }
+
+    /* ---------- 工作区 ---------- */
+    .workspace { flex: 1; min-height: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .subbar { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .canvas {
+      flex: 1; min-height: 160px;
+      border: 1px solid var(--line); border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(43,93,138,.05) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgba(43,93,138,.05) 1px, transparent 1px) 0 0 / 24px 24px,
+        #fff;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 14px;
+    }
+
+    /* ---------- 开始面板 ---------- */
+    .start-panel { position: absolute; inset: 90px 0 0 0; background: var(--bg); display: none; z-index: 10; }
+    body.start-open .start-panel { display: flex; }
+    .start-side {
+      width: 76px; flex: 0 0 76px; color: #fff;
+      background: linear-gradient(180deg, var(--brand), var(--brand-2));
+      display: flex; flex-direction: column; align-items: center; padding: 20px 0;
+    }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; margin-bottom: 8px; }
+    .avatar .ico { width: 28px; height: 28px; }
+    .side-name { font-size: 12px; opacity: .9; margin-bottom: auto; }
+    .side-actions { display: flex; flex-direction: column; gap: 6px; }
+    .side-btn { width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .side-btn:hover { background: rgba(255,255,255,.16); }
+    .start-main { flex: 1; min-width: 0; padding: 26px 32px; overflow: auto; }
+    .searchbox { max-width: 560px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 10px 16px; color: var(--muted); }
+    .searchbox .ico { width: 18px; height: 18px; }
+    .searchbox input { border: 0; outline: 0; flex: 1; font-size: 14px; color: var(--text); background: transparent; }
+    .section-title { margin: 26px 0 12px; font-size: 15px; font-weight: 600; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; max-width: 760px; }
+    .tile {
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+      padding: 20px 16px; min-height: 108px; cursor: pointer; text-align: left; color: var(--text);
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+      transition: transform .12s, box-shadow .12s, border-color .12s;
+    }
+    .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--brand); }
+    .tile .ico { width: 34px; height: 34px; color: var(--brand); }
+    .tile .t-name { font-size: 14px; font-weight: 600; }
+    .tile .t-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .recent { max-width: 760px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .recent-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .recent-item:last-child { border-bottom: 0; }
+    .recent-item .ico { width: 18px; height: 18px; color: var(--muted); }
+    .empty { padding: 18px 16px; color: var(--muted); font-size: 13px; }
+
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1f2329; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 30; box-shadow: var(--shadow); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="start-open">
+
+  <!-- 图标定义：全部为自行绘制的内联 SVG，不引用任何第三方图标资源 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-start" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/>
+      <rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>
+    </symbol>
+    <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15h6"/>
+    </symbol>
+    <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M5 3h11l3 3v15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h9V3"/><path d="M7 21v-7h10v7"/>
+    </symbol>
+    <symbol id="i-saveall" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M4 4h11l3 3v13H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M6 4v5h8V4"/><path d="M6 20v-6h9"/>
+      <path d="M17 8h2l2 2v8a1 1 0 0 1-1 1h-1"/><path d="M18 17v-4h2v4"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>
+    </symbol>
+    <symbol id="i-recent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="i-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <rect x="4" y="3" width="16" height="18" rx="1"/>
+      <path d="M8 3v18M4 8h4M4 13h4M4 18h4M12 8h5M12 12h5M12 16h5"/>
+    </symbol>
+    <symbol id="i-sample" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.5"/>
+      <circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+  </svg>
+
+  <header class="titlebar">
+    <button id="start-btn" class="start-btn" title="开始" aria-label="开始" aria-expanded="true">
+      <svg class="ico"><use href="#i-start"/></svg>
+    </button>
+    <div class="brand"><h1>a11cad</h1><span class="ver" id="ver">…</span></div>
+    <div class="toolbar">
+      <button class="tool-btn" id="btn-new" title="新建 (Ctrl+N)"><svg class="ico"><use href="#i-new"/></svg>新建<span class="key">Ctrl+N</span></button>
+      <button class="tool-btn" id="btn-open" title="打开 (Ctrl+O)"><svg class="ico"><use href="#i-open"/></svg>打开<span class="key">Ctrl+O</span></button>
+      <span class="sep"></span>
+      <button class="tool-btn" id="btn-save" title="保存 (Ctrl+S)"><svg class="ico"><use href="#i-save"/></svg>保存<span class="key">Ctrl+S</span></button>
+      <button class="tool-btn" id="btn-saveall" title="全部保存 (Ctrl+Shift+S)"><svg class="ico"><use href="#i-saveall"/></svg>全部保存<span class="key">Ctrl+⇧S</span></button>
+    </div>
+  </header>
+
+  <nav class="doctabs" id="doctabs" aria-label="图纸标签"></nav>
+
+  <main class="workspace">
+    <div class="subbar"><span id="doc-info">无打开的图纸</span></div>
+    <div class="canvas" id="canvas">绘图画布（骨架阶段，待接入实体渲染）</div>
+  </main>
+
+  <section id="start-panel" class="start-panel" aria-label="开始选项卡">
+    <aside class="start-side">
+      <div class="avatar"><svg class="ico"><use href="#i-user"/></svg></div>
+      <div class="side-name">用户</div>
+      <div class="side-actions">
+        <button class="side-btn" data-action="文档管理" title="文档管理"><svg class="ico"><use href="#i-template"/></svg></button>
+        <button class="side-btn" data-action="设置" title="设置"><svg class="ico"><use href="#i-settings"/></svg></button>
+        <button class="side-btn" data-action="帮助" title="帮助"><svg class="ico"><use href="#i-help"/></svg></button>
+      </div>
+    </aside>
+    <div class="start-main">
+      <div class="searchbox"><svg class="ico"><use href="#i-search"/></svg><input type="text" placeholder="搜索命令、样板或帮助主题（占位）" aria-label="搜索" /></div>
+      <h2 class="section-title">开始</h2>
+      <div class="tiles">
+        <button class="tile" data-cmd="doc-new"><svg class="ico"><use href="#i-new"/></svg><div><div class="t-name">新建</div><div class="t-desc">从样板创建图形</div></div></button>
+        <button class="tile" data-cmd="doc-open"><svg class="ico"><use href="#i-open"/></svg><div><div class="t-name">打开</div><div class="t-desc">打开现有 DXF 图纸</div></div></button>
+        <button class="tile" data-cmd="doc-save"><svg class="ico"><use href="#i-save"/></svg><div><div class="t-name">保存</div><div class="t-desc">保存当前图纸</div></div></button>
+        <button class="tile" data-cmd="doc-saveall"><svg class="ico"><use href="#i-saveall"/></svg><div><div class="t-name">全部保存</div><div class="t-desc">保存所有已修改图纸</div></div></button>
+        <button class="tile" data-action="样板"><svg class="ico"><use href="#i-template"/></svg><div><div class="t-name">样板</div><div class="t-desc">选择图形样板文件（待实现）</div></div></button>
+        <button class="tile" data-action="样例文件"><svg class="ico"><use href="#i-sample"/></svg><div><div class="t-name">样例文件</div><div class="t-desc">浏览随附的样例（待实现）</div></div></button>
+      </div>
+      <h2 class="section-title">最近使用的文档</h2>
+      <div class="recent"><div class="empty" id="recent-empty">暂无记录。打开图纸后，这里会列出文档。</div></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    // ---- Tauri 命令封装 ----
+    const invoke = (name, args) => {
+      if (window.__TAURI__?.core?.invoke) return window.__TAURI__.core.invoke(name, args);
+      return Promise.reject(new Error('Tauri API 不可用'));
+    };
+
+    invoke('version').then(v => document.getElementById('ver').textContent = 'v' + v)
+      .catch(() => document.getElementById('ver').textContent = '版本未知');
+
+    // ---- 文档状态与渲染 ----
+    let docs = [];
+    let activeId = null;
+
+    function renderDocs(list) {
+      docs = list || [];
+      const tabs = document.getElementById('doctabs');
+      tabs.innerHTML = '';
+      if (docs.length === 0) {
+        const d = document.createElement('div');
+        d.className = 'doctab'; d.style.color = '#9aa0a8';
+        d.textContent = '（无图纸，点击「新建」或「打开」）';
+        tabs.appendChild(d);
+      }
+      for (const doc of docs) {
+        const tab = document.createElement('div');
+        tab.className = 'doctab' + (doc.id === activeId ? ' active' : '');
+        tab.innerHTML =
+          '<span class="dot ' + (doc.dirty ? '' : 'clean') + '" title="' + (doc.dirty ? '有未保存修改' : '已保存') + '"></span>' +
+          '<span class="name">' + escapeHtml(doc.name) + '</span>' +
+          '<button class="close" title="关闭" data-close="' + doc.id + '">×</button>';
+        tab.addEventListener('click', e => {
+          if (e.target.dataset.close !== undefined) return;
+          invoke('doc_switch', { id: doc.id }).then(list => { activeId = doc.id; renderDocs(list); }).catch(showErr);
+        });
+        tab.querySelector('.close').addEventListener('click', e => {
+          e.stopPropagation();
+          invoke('doc_close', { id: doc.id }).then(list => renderDocs(list)).catch(showErr);
+        });
+        tabs.appendChild(tab);
+      }
+      // 活动信息栏。
+      const active = docs.find(d => d.id === activeId);
+      const info = document.getElementById('doc-info');
+      if (active) {
+        info.textContent = active.name + ' · ' + active.entity_count + ' 个图元 · ' + (active.dirty ? '未保存' : '已保存') + (active.path ? ' · ' + active.path : '');
+      } else {
+        info.textContent = '无打开的图纸';
+      }
+      // 最近文档区（简单列出所有有路径的图纸）。
+      const recent = document.querySelector('.recent');
+      const withPath = docs.filter(d => d.path);
+      if (withPath.length === 0) {
+        recent.innerHTML = '<div class="empty">暂无记录。打开图纸后，这里会列出文档。</div>';
+      } else {
+        recent.innerHTML = withPath.map(d =>
+          '<div class="recent-item"><svg class="ico"><use href="#i-open"/></svg><span class="r-name">' + escapeHtml(d.name) + '</span><span class="r-time">' + escapeHtml(d.path || '') + '</span></div>'
+        ).join('');
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function refresh() { invoke('doc_list').then(list => { activeId = activeId ?? null; renderDocs(list); }).catch(showErr); }
+
+    // ---- 文件命令 ----
+    function run(cmd) {
+      invoke(cmd).then(list => { renderDocs(list); setStart(false); }).catch(showErr);
+    }
+    document.getElementById('btn-new').onclick = () => run('doc_new');
+    document.getElementById('btn-open').onclick = () => run('doc_open');
+    document.getElementById('btn-save').onclick = () => run('doc_save');
+    document.getElementById('btn-saveall').onclick = () => run('doc_save_all');
+
+    // 开始面板磁贴：data-cmd 走真实命令，data-action 仍为占位。
+    document.querySelectorAll('[data-cmd]').forEach(el => el.addEventListener('click', () => run(el.dataset.cmd)));
+    document.querySelectorAll('[data-action]').forEach(el => el.addEventListener('click', () => showToast(el.dataset.action)));
+
+    // ---- 开始面板开关 ----
+    const startBtn = document.getElementById('start-btn');
+    function setStart(open) {
+      document.body.classList.toggle('start-open', open);
+      startBtn.setAttribute('aria-expanded', String(open));
+    }
+    startBtn.addEventListener('click', () => setStart(!document.body.classList.contains('start-open')));
+
+    // ---- 快捷键 ----
+    document.addEventListener('keydown', e => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) { if (e.key === 'Escape') setStart(false); return; }
+      const k = e.key.toLowerCase();
+      if (k === 'n') { e.preventDefault(); run('doc_new'); }
+      else if (k === 'o') { e.preventDefault(); run('doc_open'); }
+      else if (k === 's' && e.shiftKey) { e.preventDefault(); run('doc_save_all'); }
+      else if (k === 's') { e.preventDefault(); run('doc_save'); }
+    });
+
+    // ---- 提示 ----
+    let toastTimer = null;
+    const toast = document.getElementById('toast');
+    function showToast(msg) {
+      toast.textContent = msg + '（功能待实现）';
+      toast.hidden = false; clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.hidden = true, 2000);
+    }
+    function showErr(e) { toast.textContent = '错误：' + (e.message || e); toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.hidden = true, 3500); }
+
+    refresh();
+  </script>
+</body>
+</html>

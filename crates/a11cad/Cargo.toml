@@ -1,0 +1,47 @@
+# a11cad：独立实现的 2D CAD 工具。
+#
+# 一个 crate，三个入口，共用 lib.rs 核心逻辑（与 A11 的 infodev crate 同构）：
+#   [lib]          — 核心库：实体、DXF 读写、导出。可被其他程序作为库使用。
+#   a11cad         — CLI 入口（批处理、A11 命令行调用）
+#   a11cad-gui     — GUI 入口（Tauri 2 窗口，与 CLI 共用同一个 lib）
+#
+# GUI 方案与 A11 的 nvwa 一致：Tauri 2 + 纯 HTML/CSS/JS 前端（dist/）。
+# 许可：MIT。实现路线：黑盒观察 + 公开规范，独立实现，不接触 LibreCAD/AutoCAD 源码。
+
+[package]
+name = "a11cad"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "An independently implemented Rust 2D CAD executable, part of the A11 toolchain."
+publish = false
+
+[lib]
+name = "a11cad"
+path = "src/lib.rs"
+
+[[bin]]
+name = "a11cad"
+path = "src/main.rs"
+
+[[bin]]
+name = "a11cad-gui"
+path = "src/gui.rs"
+
+[[bin]]
+name = "a11cad-http"
+path = "src/http.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+a11-id.workspace = true
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }

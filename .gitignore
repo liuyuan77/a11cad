@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+
+# Third-party reference material (Autodesk copyright, do not commit)
+docs/AutoCAD_Users_Guide_EN.pdf
+
+# Tauri-generated IDE schemas
+crates/a11cad/gen/schemas/
