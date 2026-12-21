@@ -5,6 +5,7 @@ version = 4
 [[package]]
 name = "a11-id"
 version = "0.1.0"
+source = "git+https://github.com/liuyuan77/a11-id?tag=v0.1.0#fead6e6d351706f286d42582e296690b71466e9a"
 dependencies = [
  "base64 0.22.1",
  "const-time",
